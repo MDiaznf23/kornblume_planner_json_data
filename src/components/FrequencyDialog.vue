@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../lib/i18n.js'
 import { reactive, ref, watch } from 'vue'
 import { frequencyIconUrl } from '../lib/assets.js'
 import { FREQUENCY_MODULATION_NAMES } from '../lib/constants.js'
@@ -58,13 +59,13 @@ function onImgError(e) {
   <div v-if="open" class="overlay">
     <div class="dialog" role="dialog" aria-modal="true" aria-label="Frequency">
       <header class="dialog__header">
-        <h3>Frequency (skill grid) — {{ arcanist?.Name }}</h3>
-        <button type="button" class="icon-btn" @click="emit('close')" aria-label="Tutup">✕</button>
+        <h3>{{ t('frequencyJudul', { nama: arcanist?.Name ?? '' }) }}</h3>
+        <button type="button" class="icon-btn" @click="emit('close')" :aria-label="t('tutup')">✕</button>
       </header>
 
       <div class="dialog__body">
         <p v-if="!arcanist?.Frequency?.length" class="fq-empty">
-          Tidak ada data Frequency untuk arcanist ini.
+          {{ t('frequencyKosong') }}
         </p>
         <label
           v-for="f in arcanist?.Frequency || []"
@@ -96,8 +97,8 @@ function onImgError(e) {
       </div>
 
       <footer class="dialog__footer">
-        <button type="button" class="btn btn--ghost" @click="resetAll">Reset</button>
-        <button type="button" class="btn btn--primary" @click="save">Simpan & tutup</button>
+        <button type="button" class="btn btn--ghost" @click="resetAll">{{ t('reset') }}</button>
+        <button type="button" class="btn btn--primary" @click="save">{{ t('simpanTutup') }}</button>
       </footer>
     </div>
   </div>

@@ -1,11 +1,12 @@
 <script setup>
+import { t } from '../lib/i18n.js'
 import { computed, ref } from 'vue'
 import { itemIconUrl } from '../lib/assets.js'
 
 const props = defineProps({
   cards: { type: Array, required: true },
   nameToItemId: { type: Object, default: () => ({}) },
-  emptyLabel: { type: String, default: 'Tidak ada stage di kategori ini.' }
+  emptyLabel: { type: String, default: '' }
 })
 
 const sortedCards = computed(() => [...props.cards].sort((a, b) => b.activity - a.activity))
@@ -26,7 +27,7 @@ function matsSummary(materials) {
     return materials.map(label).join(', ')
   }
   const shown = materials.slice(0, MATS_PREVIEW_COUNT).map(label).join(', ')
-  return `${shown} +${materials.length - MATS_PREVIEW_COUNT} lainnya`
+  return t('lainnya', { daftar: shown, n: materials.length - MATS_PREVIEW_COUNT })
 }
 
 function onImgError(e) {
@@ -39,11 +40,11 @@ function onImgError(e) {
     <table v-if="sortedCards.length">
       <thead>
         <tr>
-          <th>Stage</th>
-          <th>Runs</th>
-          <th>Activity</th>
-          <th>Hari</th>
-          <th>Material</th>
+          <th>{{ t('kolomStage') }}</th>
+          <th>{{ t('kolomRuns') }}</th>
+          <th>{{ t('kolomActivity') }}</th>
+          <th>{{ t('kolomHari') }}</th>
+          <th>{{ t('kolomMaterial') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -81,7 +82,7 @@ function onImgError(e) {
         </template>
       </tbody>
     </table>
-    <p v-else class="stage-table__empty">{{ emptyLabel }}</p>
+    <p v-else class="stage-table__empty">{{ emptyLabel || t('stageKosong') }}</p>
   </div>
 </template>
 

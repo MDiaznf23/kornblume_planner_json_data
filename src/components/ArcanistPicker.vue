@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../lib/i18n.js'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { arcanistIconUrl } from '../lib/assets.js'
 
@@ -83,12 +84,12 @@ function onImgError(e) {
 <template>
   <aside class="picker">
     <div class="picker__search">
-      <label class="picker__label" for="arc-search">Cari arcanist</label>
+      <label class="picker__label" for="arc-search">{{ t('cariArcanist') }}</label>
       <input
         id="arc-search"
         v-model="search"
         type="text"
-        placeholder="Ketik nama…"
+        :placeholder="t('ketikNama')"
         class="picker__input"
       />
     </div>
@@ -97,7 +98,7 @@ function onImgError(e) {
         v-if="isMobile"
         type="button"
         class="picker__nav picker__nav--prev"
-        aria-label="Arcanist sebelumnya"
+        :aria-label="t('arcanistSebelumnya')"
         :disabled="page === 0"
         @click="prevPage"
       >
@@ -125,14 +126,14 @@ function onImgError(e) {
             <span class="picker__rarity">R{{ a.Rarity }}</span>
           </button>
         </li>
-        <li v-if="!visible.length" class="picker__empty">Tidak ada arcanist cocok.</li>
+        <li v-if="!visible.length" class="picker__empty">{{ t('tidakAdaArcanist') }}</li>
       </ul>
 
       <button
         v-if="isMobile"
         type="button"
         class="picker__nav picker__nav--next"
-        aria-label="Arcanist berikutnya"
+        :aria-label="t('arcanistBerikutnya')"
         :disabled="page >= totalPages - 1"
         @click="nextPage"
       >

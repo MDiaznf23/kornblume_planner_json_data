@@ -1,5 +1,7 @@
 # Kornblume Planner — Web (Vue 3 + Vite)
 
+**Bahasa Indonesia** · [English](README.en.md)
+
 Alat bantu untuk menghitung kebutuhan material (Insight/Resonance/EXP/Frequency) dan menyusun farming plan, dengan solver LP dan override khusus untuk Poussiere VI/Mintage Aesthetics VI.
 
 Seluruh algoritma, data game, dan aset gambar berasal dari proyek
@@ -18,6 +20,7 @@ src/
     solver.js          -> LP solver (Step 2/3 + Step 4 override Poussiere/Mintage)
     planner.js         -> wrapper runPlanner() -> bentuk output JSON final
     utils.js            -> pythonRound1() -- pembulatan ala banker's rounding
+    i18n.js             -> teks dua bahasa (Indonesia & English)
     useGameData.js       -> load arcanists/items/formulas/stages/level_up_resources
     assets.js            -> helper URL icon (menghormati base path GitHub Pages)
   components/
@@ -26,13 +29,26 @@ src/
   App.vue
 public/
   data/     -> arcanists.json, items.json, formulas.json, stages.json,
-               level_up_resources.json, meta.json (update otomatis harian)
+               level_up_resources.json, meta.json, patches.json, ikon.json (update otomatis harian)
   images/   -> icon arcanist/item/frequency (update otomatis harian)
 scripts/
   fetch-assets.mjs   -> refresh data & icon dari repo Kornblume (otomatis via Actions)
   validate-data.mjs  -> pengaman: cek data + jalankan planner semua arcanist
+  check-patch-news.mjs -> cocokkan jadwal patch dengan berita resmi di Steam
   test-aleph.mjs     -> verifikasi hasil algoritma vs planner_aleph.json
 ```
+
+## Bahasa
+
+Web tersedia dalam **Bahasa Indonesia** (utama) dan **English**. Urutan pilihan bahasa:
+
+1. Parameter URL `?lang=id` atau `?lang=en` (dipakai app RE:1999 Planner, jadi web
+   di dalam app selalu ikut bahasa app);
+2. pilihan terakhir lewat tombol **ID / EN** di pojok kanan atas (disimpan di browser);
+3. bahasa browser: Indonesia → Indonesia, selain itu → English.
+
+Semua teks ada di `src/lib/i18n.js`. Tambah teks baru di kedua kamus (`id` dan `en`),
+lalu cek dengan `npm run test:i18n` (gagal kalau ada kunci yang cuma ada di satu bahasa).
 
 ## Menjalankan secara lokal
 
@@ -77,7 +93,7 @@ pengumuman resmi di Steam (`scripts/check-patch-news.mjs`):
 
 App RE:1999 Planner membaca `patches.json` ini untuk mengisi tanggal event otomatis.
 
-Tanggal terakhir data berubah tampil di footer web (dari `public/data/meta.json`).
+Tanggal terakhir data berubah dicatat di `public/data/meta.json`.
 Ringkasan tiap run bisa dilihat di tab **Actions** repo.
 
 Mau update sekarang juga? Buka tab **Actions → Update data & deploy → Run workflow**.
@@ -91,6 +107,7 @@ node scripts/fetch-assets.mjs images      # cuma icon
 npm run validate                          # cek data
 npm run cek-jadwal                        # cek jadwal patch vs berita Steam
 npm run test:jadwal                       # tes logika jadwal & pembaca berita
+npm run test:i18n                         # cek kamus Indonesia & English lengkap
 ```
 
 > Catatan: `level_up_resources.json` di-embed di source Kornblume (bukan file

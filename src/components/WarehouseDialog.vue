@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../lib/i18n.js'
 import { computed, reactive, ref, watch } from 'vue'
 import { itemIconUrl } from '../lib/assets.js'
 
@@ -71,13 +72,13 @@ function onImgError(e) {
   <div v-if="open" class="overlay" @keydown.esc="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true" aria-label="Warehouse">
       <header class="dialog__header">
-        <h3>Warehouse — item yang sudah kamu punya</h3>
-        <button type="button" class="icon-btn" @click="emit('close')" aria-label="Tutup">✕</button>
+        <h3>{{ t('warehouseJudul') }}</h3>
+        <button type="button" class="icon-btn" @click="emit('close')" :aria-label="t('tutup')">✕</button>
       </header>
 
       <div class="dialog__toolbar">
-        <input v-model="search" type="text" placeholder="Cari item…" class="dialog__search" />
-        <button type="button" class="btn btn--ghost" @click="reset">Reset</button>
+        <input v-model="search" type="text" :placeholder="t('cariItem')" class="dialog__search" />
+        <button type="button" class="btn btn--ghost" @click="reset">{{ t('reset') }}</button>
       </div>
 
       <div class="dialog__body">
@@ -103,12 +104,12 @@ function onImgError(e) {
             </div>
           </div>
         </div>
-        <p v-if="!grouped.length" class="wh-empty">Tidak ada item cocok.</p>
+        <p v-if="!grouped.length" class="wh-empty">{{ t('tidakAdaItem') }}</p>
       </div>
 
       <footer class="dialog__footer">
         <span class="dialog__hint">{{ filledCount }} item terisi saat ini</span>
-        <button type="button" class="btn btn--primary" @click="save">Simpan & tutup</button>
+        <button type="button" class="btn btn--primary" @click="save">{{ t('simpanTutup') }}</button>
       </footer>
     </div>
   </div>

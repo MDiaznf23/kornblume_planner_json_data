@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '../lib/i18n.js'
 import { computed, watch } from 'vue'
 
 const props = defineProps({
@@ -112,43 +113,43 @@ watch(
 
 <template>
   <section class="target">
-    <h3 class="target__title">Target</h3>
+    <h3 class="target__title">{{ t('target') }}</h3>
     <div class="target__row">
       <div class="field-group">
         <label class="field">
-          <span>Level sekarang</span>
+          <span>{{ t('levelSekarang') }}</span>
           <input
             v-model.number="form.currentLevel"
             type="number"
             min="0"
             :max="maxLevelCurrent"
           />
-          <small class="field__hint">maks {{ maxLevelCurrent }} di insight {{ form.currentInsight }}</small>
+          <small class="field__hint">{{ t('maksLevel', { level: maxLevelCurrent, insight: form.currentInsight }) }}</small>
         </label>
         <label class="field">
-          <span>Level tujuan</span>
+          <span>{{ t('levelTujuan') }}</span>
           <input
             v-model.number="form.goalLevel"
             type="number"
             min="0"
             :max="maxLevelGoal"
           />
-          <small class="field__hint">maks {{ maxLevelGoal }} di insight {{ form.goalInsight }}</small>
+          <small class="field__hint">{{ t('maksLevel', { level: maxLevelGoal, insight: form.goalInsight }) }}</small>
         </label>
       </div>
       <div class="field-group field-group--divider">
         <label class="field">
-          <span>Insight sekarang</span>
+          <span>{{ t('insightSekarang') }}</span>
           <input v-model.number="form.currentInsight" type="number" min="0" :max="maxInsight" />
         </label>
         <label class="field">
-          <span>Insight tujuan</span>
+          <span>{{ t('insightTujuan') }}</span>
           <input v-model.number="form.goalInsight" type="number" min="0" :max="maxInsight" />
         </label>
       </div>
       <div class="field-group field-group--divider">
         <label class="field">
-          <span>Resonance sekarang</span>
+          <span>{{ t('resonanceSekarang') }}</span>
           <input
             v-model.number="form.currentResonance"
             type="number"
@@ -158,7 +159,7 @@ watch(
           />
         </label>
         <label class="field">
-          <span>Resonance tujuan</span>
+          <span>{{ t('resonanceTujuan') }}</span>
           <input
             v-model.number="form.goalResonance"
             type="number"
@@ -171,15 +172,15 @@ watch(
     </div>
 
     <div class="target__divider">
-      <span>Wilderness · produksi harian</span>
+      <span>{{ t('wildernessHarian') }}</span>
     </div>
     <div class="target__grid target__grid--wild">
       <label class="field">
-        <span>Dust / hari</span>
+        <span>{{ t('dustHari') }}</span>
         <input v-model.number="form.wildernessDailyDust" type="number" min="0" />
       </label>
       <label class="field">
-        <span>Sharpodonty / hari</span>
+        <span>{{ t('sharpHari') }}</span>
         <input v-model.number="form.wildernessDailySharpodonty" type="number" min="0" />
       </label>
     </div>

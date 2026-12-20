@@ -9,17 +9,10 @@ import WarehouseDialog from './components/WarehouseDialog.vue'
 import FrequencyDialog from './components/FrequencyDialog.vue'
 import StageTable from './components/StageTable.vue'
 import { inApp, appEnergi, kirimKeApp } from './lib/appBridge.js'
+import { t, bahasa, aturBahasa } from './lib/i18n.js'
 
-const { arcanists, items, formulas, stages, levelUpResources, meta, loading, error, load } = useGameData()
+const { arcanists, items, formulas, stages, levelUpResources, loading, error, load } = useGameData()
 
-const dataUpdatedLabel = computed(() => {
-  if (!meta.value?.updated_at) return null
-  return new Date(meta.value.updated_at).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  })
-})
 load()
 
 const nameToItemId = computed(() => {
@@ -120,8 +113,8 @@ const kirimStatus = ref('')
 function tambahkanKeApp() {
   if (!result.value) return
   kirimStatus.value = kirimKeApp(result.value)
-    ? `✓ ${result.value.character} dikirim ke app`
-    : 'Gagal mengirim ke app. Tutup lalu buka lagi tab Planner.'
+    ? t('dikirimKeApp', { nama: result.value.character })
+    : t('gagalKirim')
   setTimeout(() => (kirimStatus.value = ''), 4000)
 }
 
@@ -155,19 +148,29 @@ const tabs = [
         <span class="topbar__mark">✦</span>
         <div>
           <h1 class="topbar__title">Kornblume Planner</h1>
-          <p class="topbar__subtitle">Manifest farming — replika algoritma, data &amp; aset dari proyek Kornblume</p>
+          <p class="topbar__subtitle">{{ t('subjudul') }}</p>
         </div>
+      </div>
+      <div v-if="!inApp" class="lang-toggle" role="group" :aria-label="t('gantiBahasa')">
+        <button
+          v-for="k in ['id', 'en']"
+          :key="k"
+          type="button"
+          class="lang-toggle__btn"
+          :class="{ 'lang-toggle__btn--active': bahasa === k }"
+          @click="aturBahasa(k)"
+        >{{ k.toUpperCase() }}</button>
       </div>
       <a
         class="topbar__credit"
         href="https://github.com/windbow27/kornblume"
         target="_blank"
         rel="noopener"
-      >Sumber asli: windbow27/kornblume ↗</a>
+      >{{ t('sumberAsli') }}</a>
     </header>
 
-    <div v-if="loading" class="state state--loading">Memuat data game…</div>
-    <div v-else-if="error" class="state state--error">Gagal memuat data: {{ error.message }}</div>
+    <div v-if="loading" class="state state--loading">{{ t('memuat') }}</div>
+    <div v-else-if="error" class="state state--error">{{ t('gagalMemuat', { pesan: error.message }) }}</div>
 
     <main v-else class="body">
       <ArcanistPicker
@@ -186,7 +189,7 @@ const tabs = [
           />
           <div>
             <h2 class="arc-header__name">{{ selectedArc.Name }}</h2>
-            <p class="arc-header__meta">Rarity {{ selectedArc.Rarity }} · Afflatus {{ selectedArc.Afflatus }} · Insight max {{ maxInsightForSelected }}</p>
+            <p class="arc-header__meta">{{ t('infoArcanist', { rarity: selectedArc.Rarity, afflatus: selectedArc.Afflatus, insight: maxInsightForSelected }) }}</p>
           </div>
         </div>
 
@@ -194,14 +197,14 @@ const tabs = [
 
         <div class="toolbar">
           <button type="button" class="btn btn--outline" @click="frequencyOpen = true">
-            Edit Frequency ({{ frequencyFilledCount }} node dipilih)
+            {{ t('editFrequency', { n: frequencyFilledCount }) }}
           </button>
           <button type="button" class="btn btn--outline" @click="warehouseOpen = true">
-            Edit Warehouse ({{ warehouseFilledCount }} item terisi)
+            {{ t('editWarehouse', { n: warehouseFilledCount }) }}
           </button>
           <span class="toolbar__spacer" />
           <button type="button" class="btn btn--primary" :disabled="computing" @click="compute">
-            {{ computing ? 'Menghitung…' : 'Hitung' }}
+            {{ computing ? t('menghitung') : t('hitung') }}
           </button>
           <button
             v-if="inApp"
@@ -210,26 +213,24 @@ const tabs = [
             :disabled="!result"
             @click="tambahkanKeApp"
           >
-            ＋ Tambahkan ke Planner
+            {{ t('tambahkanKePlanner') }}
           </button>
           <button v-else type="button" class="btn btn--ghost" :disabled="!result" @click="exportJson">
-            Simpan JSON…
+            {{ t('simpanJson') }}
           </button>
         </div>
 
         <p v-if="kirimStatus" class="kirim-status">{{ kirimStatus }}</p>
-        <p v-if="inApp && !result" class="kirim-hint">
-          Pilih arcanist, isi target, tekan <b>Hitung</b>, lalu <b>Tambahkan ke Planner</b>.
-        </p>
+        <p v-if="inApp && !result" class="kirim-hint" v-html="t('petunjukApp')"></p>
 
-        <p v-if="computeError" class="compute-error">Gagal menghitung: {{ computeError }}</p>
+        <p v-if="computeError" class="compute-error">{{ t('gagalMenghitung', { pesan: computeError }) }}</p>
 
         <section v-if="result" class="results">
           <div class="summary">
-            <span class="summary__label">Total activity</span>
+            <span class="summary__label">{{ t('totalActivity') }}</span>
             <span class="summary__value">{{ result.total_activity }}</span>
             <span class="summary__sep">·</span>
-            <span class="summary__label">Total hari</span>
+            <span class="summary__label">{{ t('totalHari') }}</span>
             <span class="summary__value">{{ result.total_days }}</span>
           </div>
 
@@ -252,23 +253,23 @@ const tabs = [
             v-if="activeTab === 'resource'"
             :cards="result.resource_stages"
             :name-to-item-id="nameToItemId"
-            empty-label="Tidak ada resource stage (Poussiere VI / Mintage Aesthetics VI) yang dibutuhkan."
+            :empty-label="t('kosongResource')"
           />
           <StageTable
             v-else-if="activeTab === 'insight'"
             :cards="result.insight_stages"
             :name-to-item-id="nameToItemId"
-            empty-label="Tidak ada insight stage yang dibutuhkan."
+            :empty-label="t('kosongInsight')"
           />
           <StageTable
             v-else-if="activeTab === 'farming'"
             :cards="result.farming_stages"
             :name-to-item-id="nameToItemId"
-            empty-label="Tidak ada farming stage yang dibutuhkan."
+            :empty-label="t('kosongFarming')"
           />
           <div v-else class="crafting">
             <p v-if="!Object.keys(result.crafting).length" class="stage-table__empty">
-              Tidak ada item crafting yang dibutuhkan.
+              {{ t('kosongCrafting') }}
             </p>
             <ul v-else class="crafting__list">
               <li v-for="(qty, name) in result.crafting" :key="name" class="crafting__item">
@@ -280,10 +281,6 @@ const tabs = [
         </section>
       </section>
     </main>
-
-    <footer v-if="dataUpdatedLabel" class="data-footer">
-      Data Kornblume diperbarui otomatis · terakhir berubah {{ dataUpdatedLabel }}
-    </footer>
 
     <WarehouseDialog
       :open="warehouseOpen"
@@ -313,12 +310,6 @@ const tabs = [
   margin: 0.75rem 0 0;
   font-size: 0.85rem;
   opacity: 0.7;
-}
-.data-footer {
-  text-align: center;
-  font-size: 0.75rem;
-  opacity: 0.6;
-  padding: 1.5rem 1rem 2rem;
 }
 
 .layout {
@@ -368,6 +359,27 @@ const tabs = [
 }
 .topbar__credit:hover {
   color: var(--brass-bright);
+}
+
+.lang-toggle {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--ink-700);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.lang-toggle__btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--paper-faint);
+  border: 0;
+  cursor: pointer;
+}
+.lang-toggle__btn--active {
+  background: var(--brass);
+  color: var(--ink-900, #111);
 }
 
 .state {
