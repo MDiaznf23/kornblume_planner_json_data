@@ -10,7 +10,9 @@
     "refresh-assets": "node scripts/fetch-assets.mjs",
     "test:aleph": "node scripts/test-aleph.mjs",
     "test:stress": "node scripts/test-stress.mjs",
-    "validate": "node scripts/validate-data.mjs"
+    "validate": "node scripts/validate-data.mjs",
+    "cek-jadwal": "node scripts/check-patch-news.mjs",
+    "test:jadwal": "node scripts/test-patch-news.mjs"
   },
   "dependencies": {
     "glpk.js": "^5.0.0",

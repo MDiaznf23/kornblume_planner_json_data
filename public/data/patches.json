@@ -1,0 +1,12 @@
+{
+  "keterangan": "Jadwal patch Reverse: 1999 Global. Tanggal = hari patch dimulai. Patch sesudah entri terakhir dihitung otomatis (durasi_hari per patch, phase 2 mulai hari ke-phase2_hari_ke). Kalau Bluepoch menggeser jadwal, tambah/ubah satu baris di 'terkonfirmasi'. Workflow harian juga mengecek berita Steam dan menambah baris otomatis kalau tanggalnya cocok dengan perkiraan.",
+  "durasi_hari": 42,
+  "phase2_hari_ke": 21,
+  "event_tutup_hari_sebelum_akhir": 3,
+  "terkonfirmasi": {
+    "3.7": "2026-08-13",
+    "3.8": "2026-09-24",
+    "4.0": "2026-12-17"
+  },
+  "abaikan_berita": []
+}

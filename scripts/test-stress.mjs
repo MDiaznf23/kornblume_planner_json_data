@@ -5,7 +5,7 @@ const dataDir = new URL('../public/data/', import.meta.url)
 const arcanists = JSON.parse(fs.readFileSync(new URL('arcanists.json', dataDir)))
 const items = JSON.parse(fs.readFileSync(new URL('items.json', dataDir)))
 const formulas = JSON.parse(fs.readFileSync(new URL('formulas.json', dataDir)))
-const stages = JSON.parse(fs.readFileSync(new URL('stages3_3_greedy.json', dataDir)))
+const stages = JSON.parse(fs.readFileSync(new URL('stages.json', dataDir)))
 const levelUpResources = JSON.parse(fs.readFileSync(new URL('level_up_resources.json', dataDir)))
 
 const t0 = Date.now()

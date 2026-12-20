@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
+      jadwal_selisih: ${{ steps.jadwal.outputs.selisih }}
+      jadwal_pesan: ${{ steps.jadwal.outputs.pesan }}
     steps:
       - uses: actions/checkout@v5
 
@@ -43,6 +45,12 @@ jobs:
         run: node scripts/fetch-assets.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cek jadwal patch dengan berita Steam
+        id: jadwal
+        # Tanggal cocok -> dikonfirmasi otomatis. Beda -> hanya dilaporkan
+        # (job "peringatan-jadwal" di bawah), tidak menghambat update data.
+        run: node scripts/check-patch-news.mjs --tulis
 
       - name: Validasi data (pengaman sebelum deploy)
         run: node scripts/validate-data.mjs
@@ -71,6 +79,28 @@ jobs:
         run: gh workflow enable deploy.yml --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  peringatan-jadwal:
+    # Gagal dengan sengaja supaya GitHub mengirim email kalau jadwal patch
+    # berbeda dengan pengumuman resmi di Steam. Data & deploy tetap jalan.
+    needs: refresh
+    if: needs.refresh.outputs.jadwal_selisih == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Jadwal patch berbeda dengan berita Steam
+        env:
+          PESAN: ${{ needs.refresh.outputs.jadwal_pesan }}
+        run: |
+          {
+            echo '## ❌ Jadwal patch perlu dicek'
+            echo
+            printf '%s\n' "$PESAN"
+            echo
+            echo 'Perbaiki di public/data/patches.json (bagian "terkonfirmasi"), atau tambahkan judul berita ke "abaikan_berita" kalau salah tafsir.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$PESAN"
+          echo "::error title=Jadwal patch perlu dicek::Buka ringkasan run ini untuk detailnya"
+          exit 1
 
   build:
     needs: refresh

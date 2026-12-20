@@ -68,6 +68,15 @@ Kamu **tidak perlu** melakukan apa-apa setelah patch game baru. Workflow
    Kalau validasi gagal: tidak di-deploy (web tetap pakai data lama yang jalan),
    dan GitHub mengirim email "workflow failed" ke kamu.
 
+Workflow yang sama juga mengecek **jadwal patch** (`public/data/patches.json`) dengan
+pengumuman resmi di Steam (`scripts/check-patch-news.mjs`):
+- tanggal cocok dengan perkiraan → otomatis ditandai terkonfirmasi;
+- tanggal beda → job **"peringatan-jadwal"** gagal dan GitHub mengirim email. Data tetap
+  ter-update. Perbaiki dengan menambah/mengubah satu baris di `"terkonfirmasi"`, misalnya
+  `"4.1": "2027-02-04"`. Berita yang salah ditafsirkan bisa dimasukkan ke `"abaikan_berita"`.
+
+App RE:1999 Planner membaca `patches.json` ini untuk mengisi tanggal event otomatis.
+
 Tanggal terakhir data berubah tampil di footer web (dari `public/data/meta.json`).
 Ringkasan tiap run bisa dilihat di tab **Actions** repo.
 
@@ -80,6 +89,8 @@ npm run refresh-assets                    # data + icon
 node scripts/fetch-assets.mjs data        # cuma JSON
 node scripts/fetch-assets.mjs images      # cuma icon
 npm run validate                          # cek data
+npm run cek-jadwal                        # cek jadwal patch vs berita Steam
+npm run test:jadwal                       # tes logika jadwal & pembaca berita
 ```
 
 > Catatan: `level_up_resources.json` di-embed di source Kornblume (bukan file

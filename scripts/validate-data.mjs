@@ -18,6 +18,7 @@
 import fs from 'fs'
 import { runPlanner } from '../src/lib/planner.js'
 import { RESONANCE_MATERIALS } from '../src/lib/constants.js'
+import { bangunJadwal } from '../src/lib/patchSchedule.js'
 
 const dataDir = new URL('../public/data/', import.meta.url)
 const errorSet = new Set()
@@ -78,6 +79,26 @@ for (const f of formulas) {
 for (const [key, s] of Object.entries(stages)) {
   if (typeof s.cost !== 'number' || typeof s.count !== 'number' || typeof s.drops !== 'object') {
     errors.push(`stage ${key}: field cost/count/drops tidak valid`)
+  }
+}
+if (errors.length) bail()
+
+// ── 1b. Jadwal patch ─────────────────────────────────────────────────────────
+
+const patches = load('patches.json')
+if (patches) {
+  const tgl = Object.values(patches.terkonfirmasi ?? {})
+  need(tgl.length > 0, 'patches.json: "terkonfirmasi" kosong')
+  for (const [v, t] of Object.entries(patches.terkonfirmasi ?? {})) {
+    need(/^\d{1,2}\.\d$/.test(v), `patches.json: versi "${v}" tidak valid (contoh: "4.1")`)
+    need(/^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t)), `patches.json: tanggal "${t}" untuk ${v} tidak valid (format YYYY-MM-DD)`)
+  }
+  need(Number.isInteger(patches.durasi_hari) && patches.durasi_hari > 0, 'patches.json: durasi_hari tidak valid')
+  need(Number.isInteger(patches.phase2_hari_ke) && patches.phase2_hari_ke > 0, 'patches.json: phase2_hari_ke tidak valid')
+  if (!errors.length) {
+    const jadwal = bangunJadwal(patches)
+    const versi = jadwal.map((p) => p.versi)
+    need(new Set(versi).size === versi.length, `patches.json: ada versi dobel di jadwal (${versi.join(', ')}). Cek urutan tanggal & nomor versi.`)
   }
 }
 if (errors.length) bail()
