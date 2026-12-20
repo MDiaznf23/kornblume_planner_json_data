@@ -1,36 +1,109 @@
-name: Deploy to GitHub Pages
+name: Update data & deploy
+
+# Jalan otomatis:
+#  - setiap hari jam 10:17 WIB  -> cek data/icon baru dari Kornblume
+#  - setiap kamu push ke main   -> build & deploy seperti biasa
+#  - manual lewat tab Actions   -> "Run workflow" (cek update + paksa deploy)
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC = 10:17 WIB
 
 permissions:
-  contents: read
+  contents: write # untuk commit data baru
   pages: write
   id-token: write
+  actions: write # untuk keepalive jadwal (lihat langkah terakhir job refresh)
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  refresh:
+    # Saat push biasa tidak perlu cek Kornblume, langsung build saja
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Ambil data & icon terbaru dari Kornblume
+        run: node scripts/fetch-assets.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validasi data (pengaman sebelum deploy)
+        run: node scripts/validate-data.mjs
+
+      - name: Commit kalau ada perubahan
+        id: commit
+        run: |
+          git add public/data public/images
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan dari Kornblume."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): sinkron data Kornblume $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub mematikan workflow terjadwal kalau repo tidak ada aktivitas 60 hari.
+      # Langkah ini menyalakan ulang workflow tiap jalan supaya jadwalnya tidak mati.
+      - name: Keepalive jadwal
+        if: always()
+        continue-on-error: true
+        run: gh workflow enable deploy.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    needs: refresh
+    # Build kalau: push biasa, dijalankan manual, atau jadwal harian menemukan data baru.
+    # Tidak build kalau refresh/validasi gagal -> web tetap pakai versi lama yang jalan.
+    if: >-
+      always() && needs.refresh.result != 'failure' && (
+        github.event_name == 'push' ||
+        github.event_name == 'workflow_dispatch' ||
+        needs.refresh.outputs.changed == 'true'
+      )
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
         with:
-          node-version: 20
+          ref: main # ambil commit data terbaru yang baru saja dibuat job refresh
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
           cache: npm
+
       - run: npm ci
+      - run: node scripts/validate-data.mjs
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     needs: build
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

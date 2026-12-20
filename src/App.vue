@@ -9,7 +9,16 @@ import WarehouseDialog from './components/WarehouseDialog.vue'
 import FrequencyDialog from './components/FrequencyDialog.vue'
 import StageTable from './components/StageTable.vue'
 
-const { arcanists, items, formulas, stages, levelUpResources, loading, error, load } = useGameData()
+const { arcanists, items, formulas, stages, levelUpResources, meta, loading, error, load } = useGameData()
+
+const dataUpdatedLabel = computed(() => {
+  if (!meta.value?.updated_at) return null
+  return new Date(meta.value.updated_at).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  })
+})
 load()
 
 const nameToItemId = computed(() => {
@@ -246,6 +255,10 @@ const tabs = [
       </section>
     </main>
 
+    <footer v-if="dataUpdatedLabel" class="data-footer">
+      Data Kornblume diperbarui otomatis · terakhir berubah {{ dataUpdatedLabel }}
+    </footer>
+
     <WarehouseDialog
       :open="warehouseOpen"
       :items="items"
@@ -262,6 +275,13 @@ const tabs = [
 </template>
 
 <style scoped>
+.data-footer {
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  padding: 1.5rem 1rem 2rem;
+}
+
 .layout {
   display: flex;
   flex-direction: column;

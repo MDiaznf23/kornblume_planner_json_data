@@ -25,11 +25,12 @@ src/
     FrequencyDialog.vue, StageTable.vue
   App.vue
 public/
-  data/     -> arcanists.json, items.json, formulas.json, stages3_3_greedy.json,
-               level_up_resources.json (di-bundle statis, update manual)
-  images/   -> icon arcanist/item/frequency (di-bundle statis, update manual)
+  data/     -> arcanists.json, items.json, formulas.json, stages.json,
+               level_up_resources.json, meta.json (update otomatis harian)
+  images/   -> icon arcanist/item/frequency (update otomatis harian)
 scripts/
-  fetch-assets.mjs   -> refresh data & icon dari repo Kornblume (dijalankan manual)
+  fetch-assets.mjs   -> refresh data & icon dari repo Kornblume (otomatis via Actions)
+  validate-data.mjs  -> pengaman: cek data + jalankan planner semua arcanist
   test-aleph.mjs     -> verifikasi hasil algoritma vs planner_aleph.json
 ```
 
@@ -51,27 +52,38 @@ bawaan dan harus menunjukkan `FULL MATCH`). Data JSON (`arcanists.json`,
 arcanist lain kemungkinan besar sudah bisa langsung dicoba juga -- tapi baru
 Aleph yang sudah dicek angka-per-angka.
 
-## Update data & icon setelah ada patch game baru
+## Update data & icon: otomatis
 
-Data JSON & icon **tidak** di-fetch otomatis saat runtime (biar cepat & jalan
-offline di GitHub Pages). Kalau ada patch baru di game:
+Kamu **tidak perlu** melakukan apa-apa setelah patch game baru. Workflow
+`.github/workflows/deploy.yml` jalan setiap hari jam 10:17 WIB dan:
+
+1. Mengambil data & icon terbaru dari repo Kornblume (`scripts/fetch-assets.mjs`).
+   - Nama file stage terbaru (`stagesX_Y_greedy.json`) dideteksi otomatis lewat
+     GitHub API, lalu disimpan lokal sebagai `public/data/stages.json`.
+   - Icon baru didownload, icon yang diganti di Kornblume ikut diperbarui
+     (dibandingkan pakai git SHA), sisanya di-skip.
+2. Memvalidasi data (`scripts/validate-data.mjs`): bentuk JSON, semua material
+   bisa didapat, dan planner dijalankan untuk **semua** arcanist rilis.
+3. Kalau ada perubahan dan validasi lolos: commit otomatis lalu deploy.
+   Kalau validasi gagal: tidak di-deploy (web tetap pakai data lama yang jalan),
+   dan GitHub mengirim email "workflow failed" ke kamu.
+
+Tanggal terakhir data berubah tampil di footer web (dari `public/data/meta.json`).
+Ringkasan tiap run bisa dilihat di tab **Actions** repo.
+
+Mau update sekarang juga? Buka tab **Actions → Update data & deploy → Run workflow**.
+
+Manual di komputer tetap bisa:
 
 ```bash
-npm run refresh-assets                       # semua (data + 3 kategori icon)
-node scripts/fetch-assets.mjs data           # cuma arcanists/items/formulas/stages
-node scripts/fetch-assets.mjs images:arcanists
-node scripts/fetch-assets.mjs images:items
-node scripts/fetch-assets.mjs images:frequency
+npm run refresh-assets                    # data + icon
+node scripts/fetch-assets.mjs data        # cuma JSON
+node scripts/fetch-assets.mjs images      # cuma icon
+npm run validate                          # cek data
 ```
 
-Script ini mendownload dari `raw.githubusercontent.com/windbow27/kornblume`,
-lalu menimpa file di `public/data` / `public/images`. Icon yang sudah ada
-tidak didownload ulang (skip). Setelah itu commit perubahannya.
-
-> Catatan: `level_up_resources.json` di-embed langsung di kode (tidak ada
-> sebagai file di repo Kornblume asli), jadi tidak ikut ter-refresh otomatis.
-> Kalau Kornblume mengubah tabel EXP, update manual di
-> `public/data/level_up_resources.json`.
+> Catatan: `level_up_resources.json` di-embed di source Kornblume (bukan file
+> data), jadi tetap manual. Tabel EXP ini hampir tidak pernah berubah.
 
 ## Deploy ke GitHub Pages
 
@@ -79,6 +91,8 @@ tidak didownload ulang (skip). Setelah itu commit perubahannya.
 2. Buka **Settings -> Pages** di repo, set **Source** ke **GitHub Actions**.
 3. Push ke branch `main` -- workflow di `.github/workflows/deploy.yml` akan
    build & deploy otomatis ke `https://username.github.io/kornblume-web/`.
+4. **Settings -> Actions -> General -> Workflow permissions**: pilih
+   **Read and write permissions** supaya workflow bisa commit data baru.
 
 `vite.config.js` sudah diset `base: './'` (path relatif) supaya build ini
 langsung jalan di subpath project page GitHub Pages tanpa perlu hardcode
