@@ -231,6 +231,20 @@ async function refreshImages(up) {
   )
 }
 
+// ── ikon.json (nama -> id, dipakai app untuk menampilkan icon) ──────────────
+
+function tulisIkon() {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf-8'))
+  const peta = (list) => Object.fromEntries(list.map((x) => [x.Name, x.Id]))
+  const isi = {
+    arcanists: peta(read('arcanists.json')),
+    items: peta(read('items.json'))
+  }
+  const changed = writeIfChanged(path.join(DATA_DIR, 'ikon.json'), Buffer.from(JSON.stringify(isi) + '\n'))
+  console.log(`[data] ikon.json: ${changed ? 'DIPERBARUI' : 'sama'}`)
+  if (changed) report.data.push('ikon.json')
+}
+
 // ── meta + summary ───────────────────────────────────────────────────────────
 
 function writeMeta(up, stageFile) {
@@ -283,6 +297,7 @@ async function main() {
     stageFile = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'meta.json'), 'utf-8')).stage_file || stageFile
   }
   if (cmd === 'all' || cmd === 'images') await refreshImages(up)
+  tulisIkon()
 
   writeMeta(up, stageFile)
   writeSummary(stageFile)
