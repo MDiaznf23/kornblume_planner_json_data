@@ -8,6 +8,7 @@ import TargetForm from './components/TargetForm.vue'
 import WarehouseDialog from './components/WarehouseDialog.vue'
 import FrequencyDialog from './components/FrequencyDialog.vue'
 import StageTable from './components/StageTable.vue'
+import { inApp, appEnergi, kirimKeApp } from './lib/appBridge.js'
 
 const { arcanists, items, formulas, stages, levelUpResources, meta, loading, error, load } = useGameData()
 
@@ -102,7 +103,8 @@ async function compute() {
       formulas: formulas.value,
       stages: stages.value,
       levelUpResources: levelUpResources.value,
-      frequencySelected: frequencySelected.value
+      frequencySelected: frequencySelected.value,
+      ...(appEnergi ? { dailyActivity: appEnergi } : {})
     })
     result.value = output
     activeTab.value = 'resource'
@@ -111,6 +113,16 @@ async function compute() {
   } finally {
     computing.value = false
   }
+}
+
+const kirimStatus = ref('')
+
+function tambahkanKeApp() {
+  if (!result.value) return
+  kirimStatus.value = kirimKeApp(result.value)
+    ? `✓ ${result.value.character} dikirim ke app`
+    : 'Gagal mengirim ke app. Tutup lalu buka lagi tab Planner.'
+  setTimeout(() => (kirimStatus.value = ''), 4000)
 }
 
 function exportJson() {
@@ -191,10 +203,24 @@ const tabs = [
           <button type="button" class="btn btn--primary" :disabled="computing" @click="compute">
             {{ computing ? 'Menghitung…' : 'Hitung' }}
           </button>
-          <button type="button" class="btn btn--ghost" :disabled="!result" @click="exportJson">
+          <button
+            v-if="inApp"
+            type="button"
+            class="btn btn--primary"
+            :disabled="!result"
+            @click="tambahkanKeApp"
+          >
+            ＋ Tambahkan ke Planner
+          </button>
+          <button v-else type="button" class="btn btn--ghost" :disabled="!result" @click="exportJson">
             Simpan JSON…
           </button>
         </div>
+
+        <p v-if="kirimStatus" class="kirim-status">{{ kirimStatus }}</p>
+        <p v-if="inApp && !result" class="kirim-hint">
+          Pilih arcanist, isi target, tekan <b>Hitung</b>, lalu <b>Tambahkan ke Planner</b>.
+        </p>
 
         <p v-if="computeError" class="compute-error">Gagal menghitung: {{ computeError }}</p>
 
@@ -275,6 +301,19 @@ const tabs = [
 </template>
 
 <style scoped>
+.kirim-status {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(90, 170, 128, 0.15);
+  border: 1px solid rgba(90, 170, 128, 0.5);
+  font-size: 0.9rem;
+}
+.kirim-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
 .data-footer {
   text-align: center;
   font-size: 0.75rem;

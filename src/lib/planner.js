@@ -30,7 +30,8 @@ export async function runPlanner({
   formulas,
   stages,
   levelUpResources,
-  frequencySelected = null
+  frequencySelected = null,
+  dailyActivity = DAILY_ACTIVITY
 }) {
   const arcInput = {
     Id: arcId,
@@ -63,7 +64,8 @@ export async function runPlanner({
   const farmingStagesList = farmingPlanAllList.filter((c) => !endsWithAny(c.stage, ['II', 'IV', 'VI']))
 
   const totalActivity = [...specialStagesList, ...farmingPlanAllList].reduce((s, c) => s + c.activity, 0)
-  const totalDays = pythonRound1(totalActivity / DAILY_ACTIVITY)
+  // dailyActivity hanya memengaruhi perkiraan total_days (algoritma solver tetap sama dengan Kornblume)
+  const totalDays = pythonRound1(totalActivity / dailyActivity)
 
   const output = {
     arcanist: arcInfo.Name,
@@ -82,6 +84,7 @@ export async function runPlanner({
     crafting,
     total_activity: Math.round(totalActivity),
     total_days: totalDays,
+    daily_activity: dailyActivity,
     character: arcInfo.Name,
     resource_stages: specialStagesList,
     insight_stages: insightStagesList,
