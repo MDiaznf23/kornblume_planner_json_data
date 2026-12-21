@@ -38,6 +38,16 @@ scripts/
   test-aleph.mjs     -> checks the algorithm against planner_aleph.json
 ```
 
+## Used from the RE:1999 Planner app
+
+- `?app=1&energi=N&lang=en`: **＋ Add to Planner** sends the result (including the `goal` target
+  and `frequency_selected`) to the app through the `R1999App` channel (`src/lib/appBridge.js`).
+- `?app=1&hitung=1`: **Recalculate** mode. The web sends `{jenis:'siap'}`, the app calls
+  `window.R1999Hitung(json)` with several characters' targets + stock, and the web calculates them
+  in order (`hitungUlangBeberapa` in `src/lib/planner.js`): the first character uses the full
+  stock, the next ones use what's left (stock used as finished items or crafting ingredients),
+  then replies `{jenis:'hasilHitung', hasil, gagal}`.
+
 ## Language
 
 The web is available in **Indonesian** (main) and **English**. The language is chosen in this order:
@@ -99,6 +109,7 @@ npm run validate                          # check data
 npm run cek-jadwal                        # check the patch schedule against Steam news
 npm run test:jadwal                       # test schedule logic & news reader
 npm run test:i18n                         # check the Indonesian & English dictionaries
+npm run test:hitung                       # test app "Recalculate" (stock never used twice)
 ```
 
 > Note: `level_up_resources.json` is embedded in Kornblume's source (not a data

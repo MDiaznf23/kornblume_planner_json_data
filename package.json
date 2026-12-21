@@ -13,6 +13,7 @@
     "validate": "node scripts/validate-data.mjs",
     "cek-jadwal": "node scripts/check-patch-news.mjs",
     "test:i18n": "node scripts/test-i18n.mjs",
+    "test:hitung": "node scripts/test-hitung-ulang.mjs",
     "test:jadwal": "node scripts/test-patch-news.mjs"
   },
   "dependencies": {

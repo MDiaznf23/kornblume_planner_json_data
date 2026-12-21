@@ -142,7 +142,7 @@ function onImgError(e) {
     </div>
 
     <div v-if="isMobile && filtered.length" class="picker__pageinfo">
-      Halaman {{ page + 1 }} / {{ totalPages }}
+      {{ t('halaman', { n: page + 1, total: totalPages }) }}
     </div>
   </aside>
 </template>

@@ -1,14 +1,14 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useGameData } from './lib/useGameData.js'
-import { runPlanner } from './lib/planner.js'
+import { runPlanner, hitungUlangBeberapa } from './lib/planner.js'
 import { arcanistIconUrl } from './lib/assets.js'
 import ArcanistPicker from './components/ArcanistPicker.vue'
 import TargetForm from './components/TargetForm.vue'
 import WarehouseDialog from './components/WarehouseDialog.vue'
 import FrequencyDialog from './components/FrequencyDialog.vue'
 import StageTable from './components/StageTable.vue'
-import { inApp, appEnergi, kirimKeApp } from './lib/appBridge.js'
+import { inApp, appEnergi, kirimKeApp, modeHitung } from './lib/appBridge.js'
 import { t, bahasa, aturBahasa } from './lib/i18n.js'
 
 const { arcanists, items, formulas, stages, levelUpResources, loading, error, load } = useGameData()
@@ -129,6 +129,44 @@ function exportJson() {
   URL.revokeObjectURL(url)
 }
 
+// ── Mode "Hitung ulang" dari app ──────────────────────────────────────────
+const statusHitung = ref('memuat')
+if (modeHitung) {
+  window.R1999Hitung = async (teks) => {
+    try {
+      const p = typeof teks === 'string' ? JSON.parse(teks) : teks
+      statusHitung.value = 'menghitung'
+      const { hasil, gagal } = await hitungUlangBeberapa({
+        karakter: p.karakter || [],
+        warehouse: p.warehouse || {},
+        wildernessDailyDust: p.dust || 0,
+        wildernessDailySharpodonty: p.sharpo || 0,
+        arcanists: arcanists.value,
+        formulas: formulas.value,
+        stages: stages.value,
+        levelUpResources: levelUpResources.value,
+        ...(appEnergi ? { dailyActivity: appEnergi } : {})
+      })
+      statusHitung.value = 'selesai'
+      kirimKeApp({ jenis: 'hasilHitung', hasil, gagal })
+    } catch (e) {
+      statusHitung.value = 'gagal'
+      kirimKeApp({ jenis: 'gagalHitung', pesan: e?.message || String(e) })
+    }
+  }
+  watch(
+    [loading, error],
+    ([l, err]) => {
+      if (err) kirimKeApp({ jenis: 'gagalHitung', pesan: err.message || String(err) })
+      else if (!l && statusHitung.value === 'memuat') {
+        statusHitung.value = 'menunggu'
+        kirimKeApp({ jenis: 'siap' })
+      }
+    },
+    { immediate: true }
+  )
+}
+
 function onArcIconError(e) {
   e.target.style.visibility = 'hidden'
 }
@@ -169,7 +207,11 @@ const tabs = [
       >{{ t('sumberAsli') }}</a>
     </header>
 
-    <div v-if="loading" class="state state--loading">{{ t('memuat') }}</div>
+    <div v-if="modeHitung" class="state state--loading hitung-layar">
+      <div class="hitung-putar" aria-hidden="true"></div>
+      <p>{{ statusHitung === 'gagal' ? t('hitungGagal') : t('hitungUlangProses') }}</p>
+    </div>
+    <div v-else-if="loading" class="state state--loading">{{ t('memuat') }}</div>
     <div v-else-if="error" class="state state--error">{{ t('gagalMemuat', { pesan: error.message }) }}</div>
 
     <main v-else class="body">
@@ -546,6 +588,26 @@ const tabs = [
   padding: 12px 4px;
 }
 
+.hitung-layar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 50vh;
+}
+.hitung-putar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 4px solid var(--ink-700);
+  border-top-color: var(--brass);
+  animation: putar 0.9s linear infinite;
+}
+@keyframes putar {
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 760px) {
   .body {
     grid-template-columns: 1fr;
@@ -564,12 +626,21 @@ const tabs = [
   .toolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: stretch;
   }
   .toolbar__spacer {
     display: none;
   }
+  /* Tombol sama tinggi & teks di tengah, walau labelnya beda panjang */
   .toolbar .btn {
     width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.25;
+    font-size: 14.5px;
   }
   .tabs {
     flex-wrap: nowrap;

@@ -11,8 +11,8 @@ const kamus = {
     memuat: 'Memuat data game…',
     gagalMemuat: 'Gagal memuat data: {pesan}',
     infoArcanist: 'Rarity {rarity} · Afflatus {afflatus} · Insight max {insight}',
-    editFrequency: 'Edit Frequency ({n} node dipilih)',
-    editWarehouse: 'Edit Warehouse ({n} item terisi)',
+    editFrequency: 'Frequency ({n} node)',
+    editWarehouse: 'Warehouse ({n} item)',
     menghitung: 'Menghitung…',
     hitung: 'Hitung',
     tambahkanKePlanner: '＋ Tambahkan ke Planner',
@@ -62,7 +62,10 @@ const kamus = {
     dustHari: 'Dust / hari',
     sharpHari: 'Sharpodonty / hari',
     maksLevel: 'maks {level} di insight {insight}',
-    gantiBahasa: 'Bahasa'
+    gantiBahasa: 'Bahasa',
+    halaman: 'Halaman {n} / {total}',
+    hitungUlangProses: 'Menghitung ulang rencana dengan stok terbaru…',
+    hitungGagal: 'Gagal menghitung ulang. Coba lagi.'
   },
   en: {
     subjudul: 'Manifest farming — a replica of the algorithm, with data & assets from the Kornblume project',
@@ -70,8 +73,8 @@ const kamus = {
     memuat: 'Loading game data…',
     gagalMemuat: 'Failed to load data: {pesan}',
     infoArcanist: 'Rarity {rarity} · Afflatus {afflatus} · Max insight {insight}',
-    editFrequency: 'Edit Frequency ({n} nodes selected)',
-    editWarehouse: 'Edit Warehouse ({n} items filled)',
+    editFrequency: 'Frequency ({n} nodes)',
+    editWarehouse: 'Warehouse ({n} items)',
     menghitung: 'Calculating…',
     hitung: 'Calculate',
     tambahkanKePlanner: '＋ Add to Planner',
@@ -117,7 +120,10 @@ const kamus = {
     dustHari: 'Dust / day',
     sharpHari: 'Sharpodonty / day',
     maksLevel: 'max {level} at insight {insight}',
-    gantiBahasa: 'Language'
+    gantiBahasa: 'Language',
+    halaman: 'Page {n} / {total}',
+    hitungUlangProses: 'Recalculating the plan with your latest stock…',
+    hitungGagal: 'Recalculation failed. Please try again.'
   }
 }
 
