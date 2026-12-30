@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/windbow27/kornblume",
-  "stage_file": "stages3_3_greedy.json",
-  "kornblume_commit": "665aba6b1c7f1df67415388e8b7d0bfe55f1f57d",
-  "kornblume_commit_date": "2026-12-16T06:18:43Z",
-  "updated_at": "2026-12-21T10:32:20.311Z"
+  "stage_file": "stages3_7_greedy.json",
+  "kornblume_commit": "61f69a8f086e85a1bcb555457229d518401d4c16",
+  "kornblume_commit_date": "2026-12-30T09:16:35Z",
+  "updated_at": "2026-12-30T10:44:14.662Z"
 }

@@ -1582,6 +1582,42 @@
       "Trembling Tooth": 6959
     }
   },
+  "13-15H": {
+    "name": "13-15H",
+    "category": "Hard",
+    "cost": 25,
+    "count": 316,
+    "id": 9105,
+    "drops": {
+      "Golden Bell Essence Bottle": 6,
+      "Golden Herb Incense": 126,
+      "Liquefied Terror": 28,
+      "Magnesia Crystal": 190,
+      "Trembling Tooth": 107
+    }
+  },
+  "13-20H": {
+    "name": "13-20H",
+    "category": "Hard",
+    "cost": 25,
+    "count": 344,
+    "id": 9106,
+    "drops": {
+      "Jadeite Tablet": 7,
+      "Red Lacquer Tablet": 138,
+      "Sharp Needle": 20,
+      "Pyroxene Ore": 16,
+      "Alopecurus Pratensis": 20,
+      "Perpetual Cog": 18,
+      "Cicada Wings": 9,
+      "Spell of Fortune": 15,
+      "Rough Silver Ingot": 16,
+      "Esoteric Bones": 14,
+      "Milled Magnesia": 18,
+      "Liquefied Terror": 15,
+      "Trembling Tooth": 206
+    }
+  },
   "The Poussiere VI": {
     "id": 115,
     "name": "The Poussiere VI",
